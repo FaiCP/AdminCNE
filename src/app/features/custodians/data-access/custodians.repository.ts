@@ -10,6 +10,10 @@ export class CustodiansRepository extends ApiService {
     return this.getList('Custodios/LeerTodo', params);
   }
 
+  createCustodian(body: Partial<Custodio>): Observable<any> {
+    return this.create('Custodios/Crear', body);
+  }
+
   updateCustodian(id: number, body: Partial<Custodio>): Observable<Custodio> {
     return this.update('Custodios/Actualizar', id, body);
   }

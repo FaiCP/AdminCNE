@@ -10,12 +10,20 @@ export class StaffRepository extends ApiService {
     return this.getList('Personal/LeerTodo', params);
   }
 
+  createStaff(body: Partial<Personal>): Observable<any> {
+    return this.create('Personal/Crear', body);
+  }
+
   updateStaff(id: number, body: Partial<Personal>): Observable<Personal> {
     return this.update('Personal/Actualizar', id, body);
   }
 
   deleteStaff(ids: number[]): Observable<void> {
     return this.deleteMany('Personal/Eliminar', ids);
+  }
+
+  assignAdmin(id: number): Observable<any> {
+    return this.update('personal/AsignarAdmin', id, {});
   }
 
   getActaPdf(ids: number[]): Observable<Blob> {

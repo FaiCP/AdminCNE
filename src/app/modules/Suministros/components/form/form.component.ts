@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import {FormControl, Validators} from '@angular/forms';
-import { HttpService } from 'src/app/services/Http.service';
+import { FormControl, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { InventoryRepository } from 'src/app/features/inventory/data-access/inventory.repository';
+import { SuppliesRepository } from 'src/app/features/supplies/data-access/supplies.repository';
 import { GlobalModule } from 'src/app/modules/global/global.module';
 
 @Component({
@@ -23,41 +24,38 @@ export class FormComponent implements OnInit {
     id_equipo: '',
     id_equipoAsignado: '',
     tipo_suministro: '',
-    };
+  };
 
-    Equipos = {
-      id_equipo: '',
-      nombre_dispositivo: '',
-      };
+  Equipos = {
+    id_equipo: '',
+    nombre_dispositivo: '',
+  };
 
-      Hardwares: any[] = [];
+  Hardwares: any[] = [];
 
   constructor(
-    private HttpService: HttpService,
+    private inventoryRepo: InventoryRepository,
+    private suppliesRepo: SuppliesRepository,
     private toastr: ToastrService
   ) { }
 
-  ObtenerHardwares() { 
-    this.HttpService.LeerTodo(this.CantidadPagina, 0, '', 'Hardware/LeerTodo')
-      .subscribe((resOK: any) => {
-        this.Hardwares = resOK.datos.elementos;
-        this.opcionesFiltradas1 = [...this.Hardwares];
-        this.opcionesFiltradas2 = [...this.Hardwares];
-        console.log(this.Hardwares)
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+  ObtenerHardwares() {
+    this.inventoryRepo.getHardwareList({ cantidad: this.CantidadPagina, pagina: 0, busqueda: '' })
+      .subscribe({
+        next: res => {
+          this.Hardwares = res.datos.elementos as any[];
+          this.opcionesFiltradas1 = [...this.Hardwares];
+          this.opcionesFiltradas2 = [...this.Hardwares];
+        },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
   Post(Suministro: any) {
-    this.HttpService.Post(this.Suministro, 'Suministros/Crear')
-      .subscribe((resOK: any) => {
-        this.toastr.success("Elemento creado");
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
-      });
+    this.suppliesRepo.createSupply(this.Suministro).subscribe({
+      next: () => { this.toastr.success("Elemento creado"); },
+      error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
+    });
   }
 
   filtrarOpciones(event: Event, tipo: string): void {
@@ -67,26 +65,23 @@ export class FormComponent implements OnInit {
     if (tipo === 'primero') {
       this.opcionesFiltradas1 = this.Hardwares.filter(
         (hardware) =>
-          hardware.id_equipo.toString().toLowerCase().includes(texto) ||
-          hardware.nombre_dispositivo.toLowerCase().includes(texto)
+          (hardware.idEquipo ?? hardware['id_equipo']).toString().toLowerCase().includes(texto) ||
+          (hardware.nombreDispositivo ?? hardware['nombre_dispositivo']).toLowerCase().includes(texto)
       );
     } else if (tipo === 'segundo') {
       this.opcionesFiltradas2 = this.Hardwares.filter(
         (hardware) =>
-          hardware.id_equipo.toString().toLowerCase().includes(texto) ||
-          hardware.nombre_dispositivo.toLowerCase().includes(texto)
+          (hardware.idEquipo ?? hardware['id_equipo']).toString().toLowerCase().includes(texto) ||
+          (hardware.nombreDispositivo ?? hardware['nombre_dispositivo']).toLowerCase().includes(texto)
       );
     }
   }
-  
 
   onRegister() {
-    console.log(this.Suministro);
     this.Post(this.Suministro);
   }
 
   ngOnInit(): void {
     this.ObtenerHardwares();
   }
-
 }

@@ -10,6 +10,10 @@ export class SuppliesRepository extends ApiService {
     return this.getList('Suministros/LeerTodo', params);
   }
 
+  createSupply(body: Partial<Suministro>): Observable<any> {
+    return this.create('Suministros/Crear', body);
+  }
+
   updateSupply(id: number, body: Partial<Suministro>): Observable<Suministro> {
     return this.update('Suministros/Actualizar', id, body);
   }

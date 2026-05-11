@@ -1,20 +1,23 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
-import { HttpService } from 'src/app/services/Http.service';
 import { ToastrService } from 'ngx-toastr';
+import { StaffRepository } from 'src/app/features/staff/data-access/staff.repository';
+import { DepartamentosRepository } from 'src/app/features/departaments/data-access/departamentos.repository';
+import { Personal } from 'src/app/core/models';
 
 @Component({
   selector: 'app-configurar-admin-dialog',
   templateUrl: './configurar-admin-dialog.component.html',
+  styleUrls: ['./configurar-admin-dialog.component.scss'],
   standalone: false
 })
 export class ConfigurarAdminDialogComponent implements OnInit {
-  private httpService = inject(HttpService);
-  private toastr      = inject(ToastrService);
-  dialogRef           = inject(MatDialogRef<ConfigurarAdminDialogComponent>);
+  private staffRepo     = inject(StaffRepository);
+  private toastr        = inject(ToastrService);
+  dialogRef             = inject(MatDialogRef<ConfigurarAdminDialogComponent>);
 
-  personal: any[]         = [];
-  filteredPersonal: any[] = [];
+  personal: Personal[]       = [];
+  filteredPersonal: Personal[] = [];
   selectedId: number | null = null;
   searchText = '';
   loading    = false;
@@ -22,12 +25,11 @@ export class ConfigurarAdminDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.loading = true;
-    this.httpService.LeerTodo(100, 0, '', 'Personal/LeerTodo').subscribe({
-      next: (res: any) => {
-        const inner        = res.datos ?? res.data ?? res;
-        this.personal      = inner.elementos ?? inner.items ?? [];
+    this.staffRepo.getStaffList({ cantidad: 100, pagina: 0, busqueda: '' }).subscribe({
+      next: res => {
+        this.personal = res.datos.elementos;
         this.filteredPersonal = [...this.personal];
-        this.loading       = false;
+        this.loading = false;
       },
       error: (e: any) => {
         this.toastr.error(e?.error?.mensajes?.join(',') ?? 'Error al cargar personal', 'Error');
@@ -51,8 +53,7 @@ export class ConfigurarAdminDialogComponent implements OnInit {
   confirm(): void {
     if (!this.selectedId) return;
     this.saving = true;
-    // Endpoint: PUT /api/Personal/AsignarAdmin/{id}
-    this.httpService.Actualizar(this.selectedId, {}, 'personal/AsignarAdmin').subscribe({
+    this.staffRepo.assignAdmin(this.selectedId).subscribe({
       next: () => {
         this.toastr.success('Administrador asignado exitosamente');
         this.saving = false;

@@ -10,6 +10,10 @@ export class LoansRepository extends ApiService {
     return this.getList('GestionActivos/LeerTodo', params);
   }
 
+  createLoan(body: unknown): Observable<any> {
+    return this.create('GestionActivos/Crear', body);
+  }
+
   updateLoan(id: number, body: Partial<Prestamo>): Observable<Prestamo> {
     return this.update('GestionActivos/Actualizar', id, body);
   }
@@ -20,6 +24,10 @@ export class LoansRepository extends ApiService {
 
   getDevolucionPdf(ids: number[]): Observable<Blob> {
     return this.getBlob('GestionActivos/devolucion', { ids: ids.join(',') });
+  }
+
+  getActaPdf(ids: number[]): Observable<Blob> {
+    return this.getBlob('GestionActivos/acta', { ids: ids.join(',') });
   }
 
   getReportePdf(): Observable<Blob> {

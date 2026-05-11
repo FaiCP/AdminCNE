@@ -26,8 +26,16 @@ export class InventoryRepository extends ApiService {
     return this.getBlob('Hardware/GenerarActaExcel');
   }
 
+  createHardware(body: Partial<Hardware>): Observable<any> {
+    return this.create('Hardware/Crear', body);
+  }
+
   getKitsList(params: ListParams): Observable<PaginatedResponse<Kit>> {
     return this.getList('Kits/LeerTodo', params);
+  }
+
+  createKit(body: Partial<Kit>): Observable<any> {
+    return this.create('Kits/Crear', body);
   }
 
   updateKit(id: number, body: Partial<Kit>): Observable<Kit> {

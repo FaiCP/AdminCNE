@@ -1,10 +1,14 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData, ChartType, Chart } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
-import { HttpService } from 'src/app/services/Http.service';
 import { GlobalModule } from 'src/app/modules/global/global.module';
+import { InventoryRepository } from 'src/app/features/inventory/data-access/inventory.repository';
+import { LoansRepository } from 'src/app/features/loans/data-access/loans.repository';
+import { CustodiansRepository } from 'src/app/features/custodians/data-access/custodians.repository';
+import { SuppliesRepository } from 'src/app/features/supplies/data-access/supplies.repository';
+import { ReportesRepository } from 'src/app/features/reports/data-access/reportes.repository';
 
 Chart.register(ChartDataLabels);
 
@@ -30,6 +34,12 @@ interface InventarioItem {
   imports: [BaseChartDirective, CommonModule, GlobalModule],
 })
 export class IndexComponent implements OnInit {
+  private inventoryRepo  = inject(InventoryRepository);
+  private loansRepo      = inject(LoansRepository);
+  private custodiansRepo = inject(CustodiansRepository);
+  private suppliesRepo   = inject(SuppliesRepository);
+  private reportesRepo   = inject(ReportesRepository);
+
   readonly totalHardware = signal<number>(0);
   readonly totalPrestamos = signal<number>(0);
   readonly totalCustodios = signal<number>(0);
@@ -99,49 +109,11 @@ export class IndexComponent implements OnInit {
     ],
   };
 
-  constructor(private httpService: HttpService) {}
-
   ngOnInit(): void {
     this.isLoading.set(true);
     this.cargarKPIs();
     this.cargarInventarioBar();
     this.cargarPrestamosDoughnut();
-  }
-
-  private normalize(res: any): { items: any[]; total: number } {
-    const inner = res.datos ?? res.data ?? res;
-    return {
-      items: inner.elementos ?? inner.items ?? [],
-      total: inner.cantidadTotal ?? inner.totalCount ?? 0,
-    };
-  }
-
-  private cargarKPIs(): void {
-    this.httpService.LeerTodo(1, 0, '', 'Hardware/LeerTodo').subscribe({
-      next: (res: any) => this.totalHardware.set(this.normalize(res).total),
-      error: () => this.totalHardware.set(0),
-    });
-
-    this.httpService.LeerTodo(1, 0, '', 'GestionActivos/LeerTodo').subscribe({
-      next: (res: any) => this.totalPrestamos.set(this.normalize(res).total),
-      error: () => this.totalPrestamos.set(0),
-    });
-
-    this.httpService.LeerTodo(1, 0, '', 'Custodios/LeerTodo').subscribe({
-      next: (res: any) => this.totalCustodios.set(this.normalize(res).total),
-      error: () => this.totalCustodios.set(0),
-    });
-
-    this.httpService.LeerTodo(1, 0, '', 'Suministros/LeerTodo').subscribe({
-      next: (res: any) => {
-        this.totalSuministros.set(this.normalize(res).total);
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.totalSuministros.set(0);
-        this.isLoading.set(false);
-      },
-    });
   }
 
   private normalizeArray(res: any): any[] {
@@ -151,8 +123,36 @@ export class IndexComponent implements OnInit {
     return inner.elementos ?? inner.items ?? [];
   }
 
+  private cargarKPIs(): void {
+    this.inventoryRepo.getHardwareList({ cantidad: 1, pagina: 0, busqueda: '' }).subscribe({
+      next: res => this.totalHardware.set(res.datos.cantidadTotal),
+      error: () => this.totalHardware.set(0),
+    });
+
+    this.loansRepo.getLoansList({ cantidad: 1, pagina: 0, busqueda: '' }).subscribe({
+      next: res => this.totalPrestamos.set(res.datos.cantidadTotal),
+      error: () => this.totalPrestamos.set(0),
+    });
+
+    this.custodiansRepo.getCustodiansList({ cantidad: 1, pagina: 0, busqueda: '' }).subscribe({
+      next: res => this.totalCustodios.set(res.datos.cantidadTotal),
+      error: () => this.totalCustodios.set(0),
+    });
+
+    this.suppliesRepo.getSuppliesList({ cantidad: 1, pagina: 0, busqueda: '' }).subscribe({
+      next: res => {
+        this.totalSuministros.set(res.datos.cantidadTotal);
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.totalSuministros.set(0);
+        this.isLoading.set(false);
+      },
+    });
+  }
+
   private cargarInventarioBar(): void {
-    this.httpService.obtenerInventarioTotal('Reportes/InventarioTotal').subscribe({
+    this.reportesRepo.getInventarioTotal().subscribe({
       next: (res: any) => {
         const data: InventarioItem[] = this.normalizeArray(res);
         this.barChartData = {
@@ -166,7 +166,7 @@ export class IndexComponent implements OnInit {
   }
 
   private cargarPrestamosDoughnut(): void {
-    this.httpService.obtenerPrestamosPorMes('Reportes/PrestamosPorMes').subscribe({
+    this.reportesRepo.getPrestamosPorMes().subscribe({
       next: (res: any) => {
         const data: PrestamosPorMes[] = this.normalizeArray(res);
         this.doughnutChartData = {

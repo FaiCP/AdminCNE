@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import {FormControl, Validators} from '@angular/forms';
-import { HttpService } from 'src/app/services/Http.service';
+import { FormControl, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { StaffRepository } from 'src/app/features/staff/data-access/staff.repository';
 import { GlobalModule } from 'src/app/modules/global/global.module';
 
 @Component({
@@ -11,38 +11,28 @@ import { GlobalModule } from 'src/app/modules/global/global.module';
     standalone: true,
     imports: [GlobalModule]
 })
-
 export class FormComponent implements OnInit {
   personal = {
-  cedula: '',
-  nombre: '',
-  cargo: ''
+    cedula: '',
+    nombre: '',
+    cargo: ''
   };
 
   constructor(
-    private HttpService: HttpService,
+    private staffRepo: StaffRepository,
     private toastr: ToastrService
   ) { }
 
-
   Post(personal: any) {
-    this.HttpService.Post(this.personal, 'Personal/Crear')
-      .subscribe((resOK: any) => {
-        this.toastr.success("Elemento creado");
-        console.log('Success:',resOK);
-        
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
-      });
+    this.staffRepo.createStaff(this.personal).subscribe({
+      next: () => { this.toastr.success("Elemento creado"); },
+      error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
+    });
   }
 
   onRegister() {
-    console.log(this.personal);
     this.Post(this.personal);
   }
 
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void { }
 }

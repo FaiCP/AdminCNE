@@ -16,7 +16,7 @@
                 required
               >
                 <mat-option *ngFor="let custodio of custodios" [value]="custodio.id">
-                  {{ custodio.nombreEmpleado || custodio.nombre_empleado }}
+                  {{ custodio.nombreEmpleado || custodio['nombre_empleado'] }}
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -139,7 +139,7 @@
                   required
                 >
                   <mat-option *ngFor="let custodio of custodios" [value]="custodio.id">
-                    {{ custodio.nombreEmpleado || custodio.nombre_empleado }}
+{{ custodio.nombreEmpleado || custodio['nombre_empleado'] }}
                   </mat-option>
                 </mat-select>
               </mat-form-field>

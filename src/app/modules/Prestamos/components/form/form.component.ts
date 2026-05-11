@@ -1,9 +1,13 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { HttpService } from 'src/app/services/Http.service';
 import { ToastrService } from 'ngx-toastr';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { GlobalModule } from 'src/app/modules/global/global.module';
+import { CustodiansRepository } from 'src/app/features/custodians/data-access/custodians.repository';
+import { LoansRepository } from 'src/app/features/loans/data-access/loans.repository';
+import { InventoryRepository } from 'src/app/features/inventory/data-access/inventory.repository';
+import { DepartamentosRepository } from 'src/app/features/departaments/data-access/departamentos.repository';
+import { Hardware, Kit, Custodio } from 'src/app/core/models';
 
 @Component({
     selector: 'app-form',
@@ -34,7 +38,7 @@ export class FormComponent implements OnInit {
   };
 
   dataSource = new MatTableDataSource<any>([]); 
-  dataSource1 = new MatTableDataSource<any>([]);
+  dataSource1 = new MatTableDataSource<Kit>([]);
   dataSource2 = new MatTableDataSource<any>([]);
   tamanioPaginaOptions: number[]=[1,5];
   filterText: string = ''; 
@@ -51,14 +55,17 @@ export class FormComponent implements OnInit {
   departamentos: any[] = [];
   activos: any[] = [];
   filteredActivos: any[] = [];
-  custodios: any[] = [];
+  custodios: Custodio[] = [];
   textBusqueda = '';
   searchActivo: string = ''; 
 
   @ViewChild(MatPaginator, { static: true }) paginator!: MatPaginator;
 
   constructor(
-    private HttpService: HttpService,
+    private custodiansRepo: CustodiansRepository,
+    private loansRepo: LoansRepository,
+    private inventoryRepo: InventoryRepository,
+    private departamentosRepo: DepartamentosRepository,
     private toastr: ToastrService
   ) {}
 
@@ -73,21 +80,11 @@ export class FormComponent implements OnInit {
     this.ObtenerElementos();
   }
 
-  private normalize(res: any): { items: any[]; total: number } {
-    const inner = res.datos ?? res.data ?? res;
-    return {
-      items: inner.elementos ?? inner.items ?? [],
-      total: inner.cantidadTotal ?? inner.totalCount ?? inner.total ?? 0,
-    };
-  }
-
-  ObtenerCustodios() {
-    this.HttpService.LeerTodo(50, this.numerPagina, this.textBusqueda, 'Custodios/LeerTodo')
-      .subscribe((resOK: any) => {
-        this.custodios = this.normalize(resOK).items;
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+  ObtenerCustodios(): void {
+    this.custodiansRepo.getCustodiansList({ cantidad: 50, pagina: this.numerPagina, busqueda: this.textBusqueda })
+      .subscribe({
+        next: res => { this.custodios = res.datos.elementos; },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
@@ -96,58 +93,52 @@ export class FormComponent implements OnInit {
     if (!selected) return;
     const depNombre = selected.departamento;
     const dep = this.departamentos.find(d =>
-      (d.nombre ?? d.name ?? '').toLowerCase() === (depNombre ?? '').toLowerCase()
+      (d.nombre ?? '').toLowerCase() === (depNombre ?? '').toLowerCase()
     );
     if (dep) this.id_departamento = dep.id;
   }
 
-  ObtenerDepartamentos() {
-    this.HttpService.LeerTodo(50, this.numerPagina, this.textBusqueda, 'departamentos/LeerTodo')
-      .subscribe((resOK: any) => {
-        this.departamentos = this.normalize(resOK).items;
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+  ObtenerDepartamentos(): void {
+    this.departamentosRepo.getDepartamentosList({ cantidad: 50, pagina: this.numerPagina, busqueda: this.textBusqueda })
+      .subscribe({
+        next: res => { this.departamentos = res.datos.elementos as any[]; },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
-  ObtenerKits() {
-    this.HttpService.LeerTodo(this.CantidadPagina, this.numerPagina, this.textBusqueda, 'Kits/LeerTodo')
-      .subscribe((resOK: any) => {
-        const { items, total } = this.normalize(resOK);
-        this.dataSource1.data = items;
-        this.cantidadTotalE = total;
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+  ObtenerKits(): void {
+    this.inventoryRepo.getKitsList({ cantidad: this.CantidadPagina, pagina: this.numerPagina, busqueda: this.textBusqueda })
+      .subscribe({
+        next: res => {
+          this.dataSource1.data = res.datos.elementos;
+          this.cantidadTotalE = res.datos.cantidadTotal;
+        },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
-  ObtenerHardwares() {
-    this.HttpService.LeerTodo(this.CantidadPagina, this.numerPagina, this.textBusqueda, 'Hardware/LeerTodo')
-      .subscribe((resOK: any) => {
-        const { items, total } = this.normalize(resOK);
-        this.dataSource.data = items;
-        this.cantidadTotal = total;
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+  ObtenerHardwares(): void {
+    this.inventoryRepo.getHardwareList({ cantidad: this.CantidadPagina, pagina: this.numerPagina, busqueda: this.textBusqueda })
+      .subscribe({
+        next: res => {
+          this.dataSource.data = res.datos.elementos as any[];
+          this.cantidadTotal = res.datos.cantidadTotal;
+        },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
-  ObtenerElementos() {
-    this.HttpService.LeerTodo(this.CantidadPagina, this.numerPagina, this.textBusqueda, 'GestionActivos/LeerTodo')
-      .subscribe((resOK: any) => {
-        this.dataSource2.data = this.normalize(resOK).items;
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+  ObtenerElementos(): void {
+    this.loansRepo.getLoansList({ cantidad: this.CantidadPagina, pagina: this.numerPagina, busqueda: this.textBusqueda })
+      .subscribe({
+        next: res => { this.dataSource2.data = res.datos.elementos as any[]; },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
   onCheckboxChange(element: any, isChecked: boolean): void {
-    const idEquipo = element.idEquipo ?? element.id_equipo;
-    const equipo = this.dataSource.data.find((e: any) => (e.idEquipo ?? e.id_equipo) === idEquipo);
+    const idEquipo = element.idEquipo ?? element['id_equipo'];
+    const equipo = this.dataSource.data.find((e: any) => (e.idEquipo ?? e['id_equipo']) === idEquipo);
     const estaPrestado = !!( equipo?.nombreCustodio ?? equipo?.nombreCustodio1 )?.trim();
 
     if (isChecked) {
@@ -163,8 +154,7 @@ export class FormComponent implements OnInit {
     }
   }
 
-  cambiarPagina(event:any)
-  {
+  cambiarPagina(event: any) {
     this.numerPagina = event.pageIndex;
     this.cantidadTotal = event.length;
     this.ObtenerHardwares();
@@ -175,68 +165,45 @@ export class FormComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
     this.textBusqueda = filterValue;
     this.numerPagina = 0;
-    if (this.paginator) {
-      this.paginator.firstPage();
-    }
+    if (this.paginator) { this.paginator.firstPage(); }
     this.ObtenerHardwares();
   }
-  
-  
 
   Post(prestamo: any) {
     const registros = this.selectedItems.map(idEquipo => ({
       IdEquipo: idEquipo,
       IdCustodio: prestamo.id_custodio
     }));
-    console.log(prestamo);
     if (registros.length === 0) {
       this.toastr.warning("No se puede crear elementos: la lista de registros está vacía");
       return; 
-  }
-    this.HttpService.Post(registros, 'GestionActivos/Crear')
-      .subscribe({
-        next: (res: any) => {
-          if (res.datos) {
-            this.selecteIds = res.datos; // Almacena los IDs creados
-            console.log(this.selecteIds);
-            this.toastr.success("Elementos creados exitosamente");
-            this.enviarActa();
-            
-          } else {
-            this.toastr.warning("No se recibieron IDs de los elementos creados");
-          }
-        },
-        error: (error) => {
-          const mensaje = error?.error?.mensajesErrors?.[0] || 'Ocurrió un error inesperado.';
-          this.toastr.error(mensaje, 'Error en creacion del Prestamo:');
+    }
+    this.loansRepo.createLoan(registros).subscribe({
+      next: (res: any) => {
+        if (res.datos) {
+          this.selecteIds = res.datos;
+          this.toastr.success("Elementos creados exitosamente");
+          this.enviarActa();
+        } else {
+          this.toastr.warning("No se recibieron IDs de los elementos creados");
         }
-      });
+      },
+      error: (error: any) => {
+        const mensaje = error?.error?.mensajesErrors?.[0] || 'Ocurrió un error inesperado.';
+        this.toastr.error(mensaje, 'Error en creacion del Prestamo:');
+      }
+    });
   }
 
   enviarActa(): void {
-    console.log("IDs seleccionados:", this.selecteIds);
-
-    this.HttpService.GenerarActaPDF(this.selecteIds, 'GestionActivos/acta').subscribe({
-        next: (response: Blob) => {
-            // Crear un enlace para descargar el PDF
-            const url = window.URL.createObjectURL(response);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Acta_Prestamo_${new Date().toISOString()}.pdf`;
-            a.click();
-            window.URL.revokeObjectURL(url);
-            window.location.reload();
-        },
-        error: (err) => {
-            console.error('Error al generar el PDF:', err);
-            this.toastr.error('Error al generar el acta');
-        }
+    this.loansRepo.getActaPdf(this.selecteIds).subscribe({
+      next: b => this.loansRepo.triggerDownload(b, 'Acta_Prestamo', 'pdf'),
+      error: () => this.toastr.error('Error al generar el acta')
     });
-}
-onRegister() {
-  this.prestamo.id_equipo = this.selectedItems.join(',');
-  this.Post(this.prestamo);
-}
-}
+  }
 
-
+  onRegister() {
+    this.prestamo.id_equipo = this.selectedItems.join(',');
+    this.Post(this.prestamo);
+  }
+}
