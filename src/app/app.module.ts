@@ -10,6 +10,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { errorInterceptor } from './core/auth/error.interceptor';
+import { ToastrModule } from 'ngx-toastr';
 
 @NgModule({
   declarations: [AppComponent],
@@ -19,6 +20,14 @@ import { errorInterceptor } from './core/auth/error.interceptor';
     BrowserAnimationsModule,
     FormsModule,
     AppRoutingModule,
+    ToastrModule.forRoot({
+      closeButton: true,
+      timeOut: 5000,
+      progressBar: true,
+      enableHtml: true,
+      positionClass: 'toast-bottom-right',
+      preventDuplicates: true,
+    }),
   ],
   providers: [
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
