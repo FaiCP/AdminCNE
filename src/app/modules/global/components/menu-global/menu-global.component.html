@@ -102,6 +102,11 @@
   </div>
 
   <mat-menu #userMenu="matMenu">
+    <button mat-menu-item (click)="openConfigurarAdmin()">
+      <span class="material-icons" style="margin-right:8px;vertical-align:middle">admin_panel_settings</span>
+      Configurar Administrador
+    </button>
+    <mat-divider></mat-divider>
     <button mat-menu-item routerLink="login/index">
       <span class="material-icons" style="margin-right:8px;vertical-align:middle">login</span>
       Iniciar sesión

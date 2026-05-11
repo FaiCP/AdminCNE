@@ -1,6 +1,8 @@
 import { Component, OnInit, HostListener, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfigurarAdminDialogComponent } from '../configurar-admin-dialog/configurar-admin-dialog.component';
 
 @Component({
   selector: 'app-menu-global',
@@ -12,6 +14,7 @@ export class MenuGlobalComponent implements OnInit {
   // Signal expuesto directamente al template
   protected authService = inject(AuthService);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   sidebarCollapsed = false;
   isMobile = false;
@@ -38,6 +41,10 @@ export class MenuGlobalComponent implements OnInit {
     if (this.isMobile) {
       this.sidebarCollapsed = true;
     }
+  }
+
+  openConfigurarAdmin(): void {
+    this.dialog.open(ConfigurarAdminDialogComponent, { disableClose: true });
   }
 
   onLogout(): void {

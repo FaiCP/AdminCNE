@@ -26,6 +26,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatDividerModule } from '@angular/material/divider';
 import { BaseChartDirective } from 'ng2-charts';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
@@ -33,11 +34,12 @@ import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 import { ToastrModule } from 'ngx-toastr';
 import { RouterModule } from '@angular/router';
-
+import { ConfigurarAdminDialogComponent } from './components/configurar-admin-dialog/configurar-admin-dialog.component';
 @NgModule({
   declarations: [
     IndexComponent,
-    MenuGlobalComponent
+    MenuGlobalComponent,
+    ConfigurarAdminDialogComponent
   ],
   imports: [
     
@@ -64,6 +66,7 @@ import { RouterModule } from '@angular/router';
     MatNativeDateModule,
     MatProgressBarModule,
     MatTabsModule,
+    MatDividerModule,
     ToastrModule.forRoot({
       closeButton: true,
       timeOut: 5000,
@@ -97,6 +100,7 @@ import { RouterModule } from '@angular/router';
     MatNativeDateModule,
     MatProgressBarModule,
     MatTabsModule,
+    MatDividerModule,
   ],
 })
 export class GlobalModule { }
