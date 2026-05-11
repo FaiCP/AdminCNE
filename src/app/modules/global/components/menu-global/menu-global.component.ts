@@ -8,6 +8,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { CommonModule } from '@angular/common';
 import { ConfigurarAdminDialogComponent } from '../configurar-admin-dialog/configurar-admin-dialog.component';
+import { BreadcrumbService } from 'src/app/core/breadcrumb/breadcrumb.service';
 
 @Component({
   selector: 'app-menu-global',
@@ -29,6 +30,8 @@ export class MenuGlobalComponent implements OnInit {
   protected authService = inject(AuthService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private breadcrumbService = inject(BreadcrumbService);
+  readonly breadcrumbs$ = this.breadcrumbService.breadcrumbs$;
 
   private readonly ConfigurarAdminDialog = ConfigurarAdminDialogComponent;
 
@@ -60,6 +63,11 @@ export class MenuGlobalComponent implements OnInit {
 
   openConfigurarAdmin(): void {
     this.dialog.open(this.ConfigurarAdminDialog, { disableClose: true });
+  }
+
+  skipToMain(event: Event): void {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
   }
 
   onLogout(): void {

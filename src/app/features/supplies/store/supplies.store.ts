@@ -2,11 +2,13 @@ import { Injectable, inject, signal } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { SuppliesRepository } from '../data-access/supplies.repository';
 import { Suministro } from 'src/app/core/models';
+import { ConfirmService } from 'src/app/core/confirm/confirm.service';
 
 @Injectable({ providedIn: 'root' })
 export class SuppliesStore {
   private repo   = inject(SuppliesRepository);
   private toastr = inject(ToastrService);
+  private confirmSvc = inject(ConfirmService);
 
   private readonly _items       = signal<Suministro[]>([]);
   private readonly _total       = signal(0);
@@ -90,15 +92,17 @@ export class SuppliesStore {
   }
 
   delete(id: number): void {
-    if (!confirm(`¿Eliminar ID: ${id}?`)) return;
-    this.repo.deleteSupply([id]).subscribe({
-      next: () => {
-        this.toastr.success('Eliminado');
-        this.load();
-      },
-      error: (e: any) => {
-        this.toastr.error(e?.error?.mensajes?.join(','), 'Error');
-      }
+    this.confirmSvc.confirm({ message: `¿Eliminar el suministro con ID: ${id}?` }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.repo.deleteSupply([id]).subscribe({
+        next: () => {
+          this.toastr.success('Eliminado');
+          this.load();
+        },
+        error: (e: any) => {
+          this.toastr.error(e?.error?.mensajes?.join(','), 'Error');
+        }
+      });
     });
   }
 }

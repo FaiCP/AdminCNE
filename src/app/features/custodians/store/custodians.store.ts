@@ -2,11 +2,13 @@ import { Injectable, inject, signal } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { CustodiansRepository } from '../data-access/custodians.repository';
 import { Custodio } from 'src/app/core/models';
+import { ConfirmService } from 'src/app/core/confirm/confirm.service';
 
 @Injectable({ providedIn: 'root' })
 export class CustodiansStore {
   private repo   = inject(CustodiansRepository);
   private toastr = inject(ToastrService);
+  private confirmSvc = inject(ConfirmService);
 
   private readonly _items       = signal<Custodio[]>([]);
   private readonly _total       = signal(0);
@@ -90,15 +92,17 @@ export class CustodiansStore {
   }
 
   delete(id: number): void {
-    if (!confirm(`¿Eliminar ID: ${id}?`)) return;
-    this.repo.deleteCustodian([id]).subscribe({
-      next: () => {
-        this.toastr.success('Eliminado');
-        this.load();
-      },
-      error: (e: any) => {
-        this.toastr.error(e?.error?.mensajes?.join(','), 'Error');
-      }
+    this.confirmSvc.confirm({ message: `¿Eliminar el custodio con ID: ${id}?` }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.repo.deleteCustodian([id]).subscribe({
+        next: () => {
+          this.toastr.success('Eliminado');
+          this.load();
+        },
+        error: (e: any) => {
+          this.toastr.error(e?.error?.mensajes?.join(','), 'Error');
+        }
+      });
     });
   }
 }

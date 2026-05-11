@@ -4,22 +4,24 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { StorageService } from '../core/storage/storage.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
   private storage = inject(StorageService);
+  private toastr = inject(ToastrService);
 
   private readonly _userName = signal<string | null>(this.storage.getUserName());
   private readonly _isAuthenticated = signal<boolean>(this.storage.hasToken());
 
-  /** Signal de solo lectura — úsalo en templates con authService.userName() */
   readonly userName = this._userName.asReadonly();
-  /** Signal de solo lectura — úsalo en templates con authService.isAuthenticatedSignal() */
   readonly isAuthenticatedSignal = this._isAuthenticated.asReadonly();
 
   private inactivityTimer: ReturnType<typeof setTimeout> | null = null;
+  private warningTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly inactivityTimeout = 30 * 60 * 1000;
+  private readonly warningOffset = 60 * 1000;
 
   private readonly loginUrl = `${environment.apiUrl}/login`;
 
@@ -30,8 +32,6 @@ export class AuthService {
       .post<any>(this.loginUrl, { email, password }, { headers })
       .pipe(
         map(response => {
-          // El backend puede devolver { token, user } directamente
-          // o envuelto en { datos: { token, user }, mensajes: [] }
           const payload = response.datos ?? response.data ?? response;
 
           const token = payload.token    ?? payload.Token    ?? payload.access_token
@@ -59,10 +59,7 @@ export class AuthService {
     this.storage.clearAll();
     this._userName.set(null);
     this._isAuthenticated.set(false);
-    if (this.inactivityTimer) {
-      clearTimeout(this.inactivityTimer);
-      this.inactivityTimer = null;
-    }
+    this.clearTimers();
   }
 
   isAuthenticated(): boolean {
@@ -70,11 +67,29 @@ export class AuthService {
   }
 
   resetInactivityTimer(): void {
-    if (this.inactivityTimer) {
-      clearTimeout(this.inactivityTimer);
-    }
+    this.clearTimers();
+
+    this.warningTimer = setTimeout(() => {
+      this.toastr.warning('Su sesión se cerrará en 1 minuto por inactividad.', 'Advertencia', {
+        timeOut: 30000,
+        progressBar: true,
+      });
+    }, this.inactivityTimeout - this.warningOffset);
+
     this.inactivityTimer = setTimeout(() => {
+      this.toastr.info('Sesión cerrada por inactividad.', 'Sesión expirada');
       this.logout();
     }, this.inactivityTimeout);
+  }
+
+  private clearTimers(): void {
+    if (this.inactivityTimer) {
+      clearTimeout(this.inactivityTimer);
+      this.inactivityTimer = null;
+    }
+    if (this.warningTimer) {
+      clearTimeout(this.warningTimer);
+      this.warningTimer = null;
+    }
   }
 }

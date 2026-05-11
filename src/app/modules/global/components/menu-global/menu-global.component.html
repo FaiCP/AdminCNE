@@ -1,3 +1,6 @@
+<!-- Skip navigation for accessibility -->
+<a class="skip-link" routerLink="." fragment="main-content" (click)="skipToMain($event)">Saltar al contenido principal</a>
+
 <!-- Sidebar Overlay (mobile) -->
 <div
   class="sidebar-overlay"
@@ -89,7 +92,11 @@
   </button>
 
   <div class="topbar-breadcrumb">
-    <span class="breadcrumb-item">AdminCNE</span>
+    <span class="breadcrumb-item" *ngFor="let crumb of breadcrumbs$ | async; let last = last"
+          [class.breadcrumb-item--active]="last">
+      <a *ngIf="!last" [routerLink]="crumb.path" class="breadcrumb-link">{{ crumb.label }}</a>
+      <span *ngIf="last">{{ crumb.label }}</span>
+    </span>
   </div>
 
   <div class="topbar-spacer"></div>
@@ -119,6 +126,6 @@
 </header>
 
 <!-- MAIN CONTENT -->
-<main class="cne-main" [class.sidebar-expanded]="!sidebarCollapsed">
+<main class="cne-main" [class.sidebar-expanded]="!sidebarCollapsed" id="main-content">
   <router-outlet></router-outlet>
 </main>
