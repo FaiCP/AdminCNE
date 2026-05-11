@@ -1,0 +1,49 @@
+.configurar-admin-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0;
+  min-width: 320px;
+  max-height: 70vh;
+
+  &__search {
+    margin-bottom: 8px;
+  }
+
+  &__list {
+    overflow-y: auto;
+    max-height: 40vh;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    &--selected {
+      background-color: rgba(63, 81, 181, 0.1);
+      border: 1px solid rgba(63, 81, 181, 0.3);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 32px 0;
+  }
+}
