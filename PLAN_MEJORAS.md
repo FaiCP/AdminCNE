@@ -21,14 +21,14 @@
 
 > **NOTA 2.3**: Renombrar carpetas (Inventario/ → inventario/, etc.) se omite porque: (a) es cosmético sin impacto funcional, (b) en Windows git no maneja bien cambios de case en carpetas, (c) requiere actualizar todos los imports con riesgo de romper la app. Si se decide hacer en futuro, usar un branch dedicado con script automatizado.
 
-## 3. Rendimiento / Bundle (Prioridad: MEDIA)
+## 3. Rendimiento / Bundle (Prioridad: MEDIA) - COMPLETADA
 
-| # | Problema | Mejora |
-|---|----------|--------|
-| 3.1 | Bootstrap JS + ngx-bootstrap + Angular Material se solapan | Evaluar eliminar Bootstrap JS |
-| 3.2 | Tailwind CSS v4 instalado pero se usa SCSS con tokens | Unificar enfoque de estilos |
-| 3.3 | `ChangeDetectionStrategy.OnPush` solo en IndexComponent | Aplicar OnPush a todos los componentes |
-| 3.4 | No hay `trackBy` en tablas `mat-table` | Agregar trackBy para evitar re-render |
+| # | Problema | Mejora | Estado |
+|---|----------|--------|--------|
+| 3.1 | Bootstrap JS + ngx-bootstrap + Angular Material se solapan | Eliminados CarouselModule, bs-datepicker, Bootstrap JS del bundle | HECHO |
+| 3.2 | Tailwind CSS v4 instalado pero no usado | Eliminado tailwind.css del build (se mantiene SCSS con tokens) | HECHO |
+| 3.3 | OnPush solo en IndexComponent | Agregado OnPush a 9 componentes adicionales | HECHO |
+| 3.4 | No hay trackBy en tablas mat-table | Agregado trackById a 8 tablas | HECHO |
 
 ## 4. UX / Accesibilidad (Prioridad: MEDIA)
 
