@@ -40,4 +40,5 @@ export class IndexComponent implements OnInit {
   cancelarEdicion(): void         { this.store.cancelEdit(); }
   guardarEdicion(): void          { this.store.saveEdit(); }
   eliminar(id: number): void      { this.store.delete(id); }
+  trackById(_: number, item: any): any { return item.id ?? _; }
 }

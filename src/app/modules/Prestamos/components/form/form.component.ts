@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
@@ -14,6 +14,7 @@ import { Hardware, Kit, Custodio } from 'src/app/core/models';
     templateUrl: './form.component.html',
     styleUrls: ['./form.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [GlobalModule]
 })
 export class FormComponent implements OnInit {
@@ -206,4 +207,6 @@ export class FormComponent implements OnInit {
     this.prestamo.id_equipo = this.selectedItems.join(',');
     this.Post(this.prestamo);
   }
+
+  trackById(_: number, item: any): any { return item.id ?? _; }
 }

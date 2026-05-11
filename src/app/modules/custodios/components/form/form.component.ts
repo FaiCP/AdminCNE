@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { CustodiansRepository } from 'src/app/features/custodians/data-access/custodians.repository';
 import { DepartamentosRepository } from 'src/app/features/departaments/data-access/departamentos.repository';
@@ -9,6 +9,7 @@ import { GlobalModule } from 'src/app/modules/global/global.module';
     templateUrl: './form.component.html',
     styleUrls: ['./form.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [GlobalModule]
 })
 export class FormComponent implements OnInit {

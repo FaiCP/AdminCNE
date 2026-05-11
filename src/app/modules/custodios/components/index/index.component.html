@@ -14,7 +14,7 @@
 <div class="table-card">
   <mat-progress-bar mode="indeterminate" color="accent" *ngIf="store.isLoading()"></mat-progress-bar>
 
-  <table mat-table [dataSource]="store.items()" class="cne-table">
+  <table mat-table [dataSource]="store.items()" [trackBy]="trackById" class="cne-table">
 
     <ng-container matColumnDef="numero">
       <th mat-header-cell *matHeaderCellDef>N°</th>
