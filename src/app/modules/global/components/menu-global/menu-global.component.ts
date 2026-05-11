@@ -22,7 +22,6 @@ import { ConfigurarAdminDialogComponent } from '../configurar-admin-dialog/confi
     MatIconModule,
     MatMenuModule,
     MatDividerModule,
-    ConfigurarAdminDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -30,6 +29,8 @@ export class MenuGlobalComponent implements OnInit {
   protected authService = inject(AuthService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+
+  private readonly ConfigurarAdminDialog = ConfigurarAdminDialogComponent;
 
   sidebarCollapsed = false;
   isMobile = false;
@@ -58,7 +59,7 @@ export class MenuGlobalComponent implements OnInit {
   }
 
   openConfigurarAdmin(): void {
-    this.dialog.open(ConfigurarAdminDialogComponent, { disableClose: true });
+    this.dialog.open(this.ConfigurarAdminDialog, { disableClose: true });
   }
 
   onLogout(): void {
