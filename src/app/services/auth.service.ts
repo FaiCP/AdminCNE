@@ -43,8 +43,6 @@ export class AuthService {
           const name  = payload.nombre ?? payload.name
                      ?? user?.nombre  ?? user?.name ?? user?.userName ?? '';
 
-          console.log('[AuthService] login response:', response, '→ token:', !!token);
-
           if (token) {
             this.storage.setToken(token);
             this.storage.setUserName(name);
