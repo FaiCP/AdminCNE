@@ -1,16 +1,20 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from 'src/app/services/auth.service';
 
 @Component({
   selector: 'app-index',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
-  standalone: false
+  standalone: true,
+  imports: [CommonModule, RouterModule, MatIconModule],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class IndexComponent {
   protected authService = inject(AuthService);
 
-  // isAuthenticated se lee del signal directamente en el template
   get isAuthenticated(): boolean {
     return this.authService.isAuthenticatedSignal();
   }

@@ -1,15 +1,32 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatDialogRef, MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { ToastrService } from 'ngx-toastr';
 import { StaffRepository } from 'src/app/features/staff/data-access/staff.repository';
-import { DepartamentosRepository } from 'src/app/features/departaments/data-access/departamentos.repository';
 import { Personal } from 'src/app/core/models';
 
 @Component({
   selector: 'app-configurar-admin-dialog',
   templateUrl: './configurar-admin-dialog.component.html',
   styleUrls: ['./configurar-admin-dialog.component.scss'],
-  standalone: false
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatButtonModule,
+    MatIconModule,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ConfigurarAdminDialogComponent implements OnInit {
   private staffRepo     = inject(StaffRepository);

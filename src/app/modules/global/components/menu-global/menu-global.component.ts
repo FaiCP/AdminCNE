@@ -1,17 +1,32 @@
-import { Component, OnInit, HostListener, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, HostListener, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
+import { CommonModule } from '@angular/common';
 import { ConfigurarAdminDialogComponent } from '../configurar-admin-dialog/configurar-admin-dialog.component';
 
 @Component({
   selector: 'app-menu-global',
   templateUrl: './menu-global.component.html',
   styleUrls: ['./menu-global.component.scss'],
-  standalone: false
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatDividerModule,
+    ConfigurarAdminDialogComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MenuGlobalComponent implements OnInit {
-  // Signal expuesto directamente al template
   protected authService = inject(AuthService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
@@ -19,7 +34,6 @@ export class MenuGlobalComponent implements OnInit {
   sidebarCollapsed = false;
   isMobile = false;
 
-  // Getter para el template: lee el signal
   get userName(): string | null {
     return this.authService.userName();
   }

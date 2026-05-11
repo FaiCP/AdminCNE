@@ -1,13 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
-import { FormsModule } from '@angular/forms';
-import { IndexComponent } from './components/index/index.component';
-import { MenuGlobalComponent } from './components/menu-global/menu-global.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
-// Angular Material Modules
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatMenuModule } from '@angular/material/menu';
@@ -28,21 +24,10 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatDividerModule } from '@angular/material/divider';
 import { BaseChartDirective } from 'ng2-charts';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
-
-
-
 import { ToastrModule } from 'ngx-toastr';
-import { RouterModule } from '@angular/router';
-import { ConfigurarAdminDialogComponent } from './components/configurar-admin-dialog/configurar-admin-dialog.component';
+
 @NgModule({
-  declarations: [
-    IndexComponent,
-    MenuGlobalComponent,
-    ConfigurarAdminDialogComponent
-  ],
   imports: [
-    
     BaseChartDirective,
     RouterModule,
     CommonModule,
@@ -82,7 +67,6 @@ import { ConfigurarAdminDialogComponent } from './components/configurar-admin-di
     ToastrModule,
     FormsModule,
     ReactiveFormsModule,
-    MenuGlobalComponent,
     MatDatepickerModule,
     MatAutocompleteModule,
     MatToolbarModule,
