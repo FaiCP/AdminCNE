@@ -1,20 +1,21 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { StaffRepository } from '../data-access/staff.repository';
+import { Personal } from 'src/app/core/models';
 
 @Injectable({ providedIn: 'root' })
 export class StaffStore {
   private repo   = inject(StaffRepository);
   private toastr = inject(ToastrService);
 
-  private readonly _items       = signal<any[]>([]);
+  private readonly _items       = signal<Personal[]>([]);
   private readonly _total       = signal(0);
   private readonly _pageSize    = signal(10);
   private readonly _pageIndex   = signal(0);
   private readonly _search      = signal('');
   private readonly _isLoading   = signal(false);
   private readonly _editingId   = signal<number | null>(null);
-  private readonly _editingSnap = signal<any>({});
+  private readonly _editingSnap = signal<Partial<Personal>>({});
   private readonly _selected    = signal<number[]>([]);
 
   readonly items       = this._items.asReadonly();
@@ -61,7 +62,7 @@ export class StaffStore {
     this.load();
   }
 
-  startEdit(item: any): void {
+  startEdit(item: Personal): void {
     this._editingId.set(item.id);
     this._editingSnap.set({ ...item });
   }
@@ -71,8 +72,8 @@ export class StaffStore {
     this._editingSnap.set({});
   }
 
-  updateSnap(patch: any): void {
-    this._editingSnap.update((s: any) => ({ ...s, ...patch }));
+  updateSnap(patch: Partial<Personal>): void {
+    this._editingSnap.update((s: Partial<Personal>) => ({ ...s, ...patch }));
   }
 
   saveEdit(): void {

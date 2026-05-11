@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "angular": {
+      "source": "mindrally/skills",
+      "sourceType": "github",
+      "skillPath": "angular/SKILL.md",
+      "computedHash": "9fed6bae43cb7f22234371d4f33a7eb6ea05630b87539ad6fe7903337d820690"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "computedHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474"
+    }
+  }
+}

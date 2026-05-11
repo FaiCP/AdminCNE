@@ -1,14 +1,15 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { InventoryRepository } from '../data-access/inventory.repository';
+import { Hardware, Kit } from 'src/app/core/models';
 
 @Injectable({ providedIn: 'root' })
 export class InventoryStore {
   private repo   = inject(InventoryRepository);
   private toastr = inject(ToastrService);
 
-  private readonly _items       = signal<any[]>([]);
-  private readonly _kits        = signal<any[]>([]);
+  private readonly _items       = signal<Hardware[]>([]);
+  private readonly _kits        = signal<Kit[]>([]);
   private readonly _total       = signal(0);
   private readonly _totalKits   = signal(0);
   private readonly _pageSize    = signal(10);
@@ -16,7 +17,7 @@ export class InventoryStore {
   private readonly _search      = signal('');
   private readonly _isLoading   = signal(false);
   private readonly _editingId   = signal<number | null>(null);
-  private readonly _editingSnap = signal<any>({});
+  private readonly _editingSnap = signal<Partial<Hardware> | Partial<Kit>>({});
 
   readonly items       = this._items.asReadonly();
   readonly kits        = this._kits.asReadonly();

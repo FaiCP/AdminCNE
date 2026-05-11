@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService, PaginatedResponse, ListParams } from 'src/app/core/http/api.service';
+import { HistorialEntry, Custodio } from 'src/app/core/models';
 
 @Injectable({ providedIn: 'root' })
 export class HistoryRepository extends ApiService {
@@ -10,15 +11,15 @@ export class HistoryRepository extends ApiService {
     pagina: number,
     busqueda: string,
     idCustodio: number
-  ): Observable<PaginatedResponse<any>> {
-    return this.getListCustom<PaginatedResponse<any>>(
+  ): Observable<PaginatedResponse<HistorialEntry>> {
+    return this.getListCustom<PaginatedResponse<HistorialEntry>>(
       'HistorialPrestamos/LeerTodo',
       { cantidad, pagina, busqueda, idCustodio }
     );
   }
 
-  getCustodios(): Observable<PaginatedResponse<any>> {
-    return this.getList<any>('Custodios/LeerTodo', { cantidad: 100, pagina: 0, busqueda: '' });
+  getCustodios(): Observable<PaginatedResponse<Custodio>> {
+    return this.getList<Custodio>('Custodios/LeerTodo', { cantidad: 100, pagina: 0, busqueda: '' });
   }
 
   getActaPdf(ids: number[]): Observable<Blob> {

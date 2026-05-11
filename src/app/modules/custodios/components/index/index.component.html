@@ -27,7 +27,7 @@
         <ng-container *ngIf="editandoElementoId === element.id; else showNombre">
           <input matInput class="cell-input" [(ngModel)]="elementoEditado.nombreEmpleado" placeholder="Nombre">
         </ng-container>
-        <ng-template #showNombre>{{ element.nombreEmpleado || element.nombre_empleado }}</ng-template>
+        <ng-template #showNombre>{{ element.nombreEmpleado || element['nombre_empleado'] }}</ng-template>
       </td>
     </ng-container>
 
@@ -37,7 +37,7 @@
         <ng-container *ngIf="editandoElementoId === element.id; else showCedula">
           <input matInput class="cell-input" [(ngModel)]="elementoEditado.cedulaEmpleado" placeholder="Cédula">
         </ng-container>
-        <ng-template #showCedula>{{ element.cedulaEmpleado || element.cedula_empleado }}</ng-template>
+        <ng-template #showCedula>{{ element.cedulaEmpleado || element['cedula_empleado'] }}</ng-template>
       </td>
     </ng-container>
 
@@ -47,7 +47,7 @@
         <ng-container *ngIf="editandoElementoId === element.id; else showCargo">
           <input matInput class="cell-input" [(ngModel)]="elementoEditado.cargoEmpleado" placeholder="Cargo">
         </ng-container>
-        <ng-template #showCargo>{{ element.cargoEmpleado || element.cargo_empleado }}</ng-template>
+        <ng-template #showCargo>{{ element.cargoEmpleado || element['cargo_empleado'] }}</ng-template>
       </td>
     </ng-container>
 
