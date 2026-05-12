@@ -241,6 +241,12 @@
   }
 }
 
+// Menu icon alignment (inline icons in mat-menu)
+.menu-icon-inline {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
 // =============================================
 // TOPBAR
 // =============================================
@@ -342,6 +348,29 @@
   color: var(--cne-text-secondary);
 }
 
+.topbar-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: var(--cne-radius-md);
+  color: var(--cne-text-secondary);
+  cursor: pointer;
+  transition: background var(--cne-transition-fast), color var(--cne-transition-fast);
+
+  &:hover {
+    background: var(--cne-surface-bg);
+    color: var(--cne-primary-500);
+  }
+
+  .material-icons {
+    font-size: 20px;
+  }
+}
+
 // =============================================
 // MAIN CONTENT
 // =============================================
@@ -417,4 +446,15 @@
   .topbar-hamburger {
     display: flex;
   }
+}
+
+// Mat-menu icon (replaces inline style)
+.menu-icon-inline {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+// Dark mode table header override
+html[data-theme="dark"] .cne-table .mat-mdc-header-row {
+  background: var(--cne-primary-700);
 }

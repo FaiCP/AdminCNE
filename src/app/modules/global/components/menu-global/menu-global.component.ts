@@ -9,6 +9,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { CommonModule } from '@angular/common';
 import { ConfigurarAdminDialogComponent } from '../configurar-admin-dialog/configurar-admin-dialog.component';
 import { BreadcrumbService } from 'src/app/core/breadcrumb/breadcrumb.service';
+import { ThemeService } from 'src/app/core/theme/theme.service';
 
 @Component({
   selector: 'app-menu-global',
@@ -31,7 +32,9 @@ export class MenuGlobalComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private breadcrumbService = inject(BreadcrumbService);
+  private themeService = inject(ThemeService);
   readonly breadcrumbs$ = this.breadcrumbService.breadcrumbs$;
+  readonly isDark = this.themeService.theme.asReadonly();
 
   private readonly ConfigurarAdminDialog = ConfigurarAdminDialogComponent;
 
@@ -73,6 +76,10 @@ export class MenuGlobalComponent implements OnInit {
   onLogout(): void {
     this.authService.logout();
     this.router.navigate(['/login/index']);
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggle();
   }
 
   private checkScreenSize(): void {
