@@ -1,20 +1,23 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { LoansRepository } from '../data-access/loans.repository';
+import { Prestamo } from 'src/app/core/models';
+import { ConfirmService } from 'src/app/core/confirm/confirm.service';
 
 @Injectable({ providedIn: 'root' })
 export class LoansStore {
   private repo   = inject(LoansRepository);
   private toastr = inject(ToastrService);
+  private confirmSvc = inject(ConfirmService);
 
-  private readonly _items      = signal<any[]>([]);
+  private readonly _items      = signal<Prestamo[]>([]);
   private readonly _total      = signal(0);
   private readonly _pageSize   = signal(10);
   private readonly _pageIndex  = signal(0);
   private readonly _search     = signal(' ');
   private readonly _isLoading  = signal(false);
   private readonly _editingIds = signal<number[]>([]);
-  private readonly _editingMap = signal<{ [id: number]: any }>({});
+  private readonly _editingMap = signal<{ [id: number]: Partial<Prestamo> }>({});
 
   readonly items      = this._items.asReadonly();
   readonly total      = this._total.asReadonly();
@@ -59,14 +62,14 @@ export class LoansStore {
     this.load();
   }
 
-  startEdit(item: any): void {
+  startEdit(item: Prestamo): void {
     if (!this.isEditing(item.id)) {
       this._editingIds.update(ids => [...ids, item.id]);
       this._editingMap.update(m => ({ ...m, [item.id]: { ...item } }));
     }
   }
 
-  cancelEdit(item: any): void {
+  cancelEdit(item: Prestamo): void {
     this._editingIds.update(ids => ids.filter(id => id !== item.id));
     this._editingMap.update(m => {
       const copy = { ...m };
@@ -75,8 +78,8 @@ export class LoansStore {
     });
   }
 
-  updateSnap(id: number, patch: any): void {
-    this._editingMap.update(m => ({ ...m, [id]: { ...m[id], ...patch } }));
+  updateSnap(id: number, patch: Partial<Prestamo>): void {
+    this._editingMap.update(m => ({ ...m, [id]: { ...(m[id] ?? {}), ...patch } }));
   }
 
   saveAll(): void {
@@ -109,15 +112,17 @@ export class LoansStore {
   }
 
   delete(id: number): void {
-    if (!confirm(`¿Eliminar ID: ${id}?`)) return;
-    this.repo.deleteLoan([id]).subscribe({
-      next: () => {
-        this.toastr.success('Eliminado');
-        this.load();
-      },
-      error: (e: any) => {
-        this.toastr.error(e?.error?.mensajes?.join(','), 'Error');
-      }
+    this.confirmSvc.confirm({ message: `¿Eliminar el préstamo con ID: ${id}?` }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.repo.deleteLoan([id]).subscribe({
+        next: () => {
+          this.toastr.success('Eliminado');
+          this.load();
+        },
+        error: (e: any) => {
+          this.toastr.error(e?.error?.mensajes?.join(','), 'Error');
+        }
+      });
     });
   }
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HistoryStore } from 'src/app/features/history/store/history.store';
-import { HttpService } from 'src/app/services/Http.service';
+import { DepartamentosRepository } from 'src/app/features/departaments/data-access/departamentos.repository';
 import { GlobalModule } from 'src/app/modules/global/global.module';
 
 @Component({
@@ -13,7 +13,7 @@ import { GlobalModule } from 'src/app/modules/global/global.module';
 })
 export class IndexComponent implements OnInit {
   store       = inject(HistoryStore);
-  httpService = inject(HttpService);
+  private departamentosRepo = inject(DepartamentosRepository);
 
   displayedColumns = ['Nº','CÓDIGO_ACTUAL','nombre_dispositivo','SERIE',
                       'MODELO','MARCA','fecha_asignacion','fecha_devolucion','VALOR','ESTADO'];
@@ -34,14 +34,9 @@ export class IndexComponent implements OnInit {
     this.cargarDepartamentos();
   }
 
-  private normalize(res: any): any[] {
-    const inner = res.datos ?? res.data ?? res;
-    return inner.elementos ?? inner.items ?? [];
-  }
-
-  cargarDepartamentos(): void {
-    this.httpService.LeerTodo(100, 0, '', 'departamentos/LeerTodo')
-      .subscribe((res: any) => { this.departamentos = this.normalize(res); });
+  private cargarDepartamentos(): void {
+    this.departamentosRepo.getDepartamentosList({ cantidad: 100, pagina: 0, busqueda: '' })
+      .subscribe(res => { this.departamentos = res.datos.elementos as any[]; });
   }
 
   onCustodioChange(custodioId: number): void {
@@ -50,7 +45,7 @@ export class IndexComponent implements OnInit {
     if (!selected) return;
     const depNombre = selected.departamento;
     const dep = this.departamentos.find(d =>
-      (d.nombre ?? d.name ?? '').toLowerCase() === (depNombre ?? '').toLowerCase()
+      (d.nombre ?? '').toLowerCase() === (depNombre ?? '').toLowerCase()
     );
     if (dep) this.prestamo.id_departamento = dep.id;
   }

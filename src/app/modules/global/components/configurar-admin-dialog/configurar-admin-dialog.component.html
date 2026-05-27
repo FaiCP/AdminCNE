@@ -1,0 +1,146 @@
+<h2 mat-dialog-title class="dialog-title">
+  <span class="material-icons dialog-title__icon">admin_panel_settings</span>
+  Configurar Administrador
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-subtitle">Selecciona un miembro del personal para asignarle el rol de administrador.</p>
+
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Buscar por nombre o cédula</mat-label>
+    <input
+      matInput
+      [(ngModel)]="searchText"
+      (ngModelChange)="onSearch()"
+      placeholder="Escribe para filtrar..."
+      autocomplete="off"
+    />
+    <span class="material-icons" matSuffix>search</span>
+  </mat-form-field>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="state-container">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p class="state-label">Cargando personal...</p>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && filteredPersonal.length === 0" class="state-container">
+    <span class="material-icons empty-icon">people_outline</span>
+    <p class="state-label">No se encontraron resultados.</p>
+  </div>
+
+  <!-- Staff list -->
+  <div *ngIf="!loading && filteredPersonal.length > 0" class="staff-list">
+    <div
+      *ngFor="let persona of filteredPersonal"
+      class="staff-item"
+      [class.selected]="selectedId === persona.id"
+      (click)="select(persona.id)"
+    >
+      <span class="material-icons staff-avatar">account_circle</span>
+      <div class="staff-info">
+        <span class="staff-name">{{ persona.nombre }}</span>
+        <span class="staff-meta">CI: {{ persona.cedula }} &nbsp;·&nbsp; {{ persona.cargo }}</span>
+      </div>
+      <span *ngIf="selectedId === persona.id" class="material-icons check-icon">check_circle</span>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-stroked-button (click)="cancel()" [disabled]="saving">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    (click)="confirm()"
+    [disabled]="!selectedId || saving"
+  >
+    <span *ngIf="!saving">Asignar Admin</span>
+    <span *ngIf="saving">Guardando...</span>
+  </button>
+</mat-dialog-actions>
+
+<style>
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.dialog-title__icon {
+  color: #1976d2;
+  font-size: 1.4rem;
+}
+.dialog-content {
+  min-width: 400px;
+  max-width: 520px;
+  padding: 0 24px 8px;
+}
+.dialog-subtitle {
+  color: #666;
+  font-size: 0.875rem;
+  margin: 0 0 16px;
+}
+.search-field {
+  width: 100%;
+}
+.state-container {
+  text-align: center;
+  padding: 24px 0;
+}
+.state-label {
+  color: #888;
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+.empty-icon {
+  font-size: 2.5rem;
+  color: #ccc;
+}
+.staff-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+}
+.staff-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid #f0f0f0;
+}
+.staff-item:last-child { border-bottom: none; }
+.staff-item:hover { background: #f5f9ff; }
+.staff-item.selected { background: #e3f0ff; }
+.staff-avatar {
+  color: #90a4ae;
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+.staff-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.staff-name {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.staff-meta {
+  font-size: 0.78rem;
+  color: #888;
+}
+.check-icon {
+  color: #1976d2;
+  font-size: 1.4rem;
+}
+.dialog-actions {
+  padding: 8px 24px 16px;
+  gap: 8px;
+}
+</style>

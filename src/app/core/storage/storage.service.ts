@@ -8,19 +8,19 @@ const KEYS = {
 @Injectable({ providedIn: 'root' })
 export class StorageService {
   getToken(): string | null {
-    return localStorage.getItem(KEYS.TOKEN);
+    return sessionStorage.getItem(KEYS.TOKEN);
   }
 
   setToken(token: string): void {
-    localStorage.setItem(KEYS.TOKEN, token);
+    sessionStorage.setItem(KEYS.TOKEN, token);
   }
 
   getUserName(): string | null {
-    return localStorage.getItem(KEYS.USER_NAME);
+    return sessionStorage.getItem(KEYS.USER_NAME);
   }
 
   setUserName(name: string): void {
-    localStorage.setItem(KEYS.USER_NAME, name);
+    sessionStorage.setItem(KEYS.USER_NAME, name);
   }
 
   hasToken(): boolean {
@@ -29,7 +29,7 @@ export class StorageService {
   }
 
   clearAll(): void {
-    localStorage.removeItem(KEYS.TOKEN);
-    localStorage.removeItem(KEYS.USER_NAME);
+    sessionStorage.removeItem(KEYS.TOKEN);
+    sessionStorage.removeItem(KEYS.USER_NAME);
   }
 }

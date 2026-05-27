@@ -39,4 +39,5 @@ export class IndexComponent implements OnInit {
   eliminar(id: number): void                    { this.store.delete(id); }
   enviarActa(): void                            { this.store.downloadActaPdf(); }
   onCheckboxChange(el: any, checked: boolean): void { this.store.toggleSelected(el.id, checked); }
+  trackById(_: number, item: any): any { return item.id ?? _; }
 }

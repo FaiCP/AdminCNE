@@ -1,3 +1,6 @@
+<!-- Skip navigation for accessibility -->
+<a class="skip-link" routerLink="." fragment="main-content" (click)="skipToMain($event)">Saltar al contenido principal</a>
+
 <!-- Sidebar Overlay (mobile) -->
 <div
   class="sidebar-overlay"
@@ -89,12 +92,19 @@
   </button>
 
   <div class="topbar-breadcrumb">
-    <span class="breadcrumb-item">AdminCNE</span>
+    <span class="breadcrumb-item" *ngFor="let crumb of breadcrumbs$ | async; let last = last"
+          [class.breadcrumb-item--active]="last">
+      <a *ngIf="!last" [routerLink]="crumb.path" class="breadcrumb-link">{{ crumb.label }}</a>
+      <span *ngIf="last">{{ crumb.label }}</span>
+    </span>
   </div>
 
   <div class="topbar-spacer"></div>
 
   <div class="topbar-actions">
+    <button class="topbar-theme-toggle" (click)="toggleTheme()" [attr.aria-label]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+      <span class="material-icons">{{ isDark() ? 'light_mode' : 'dark_mode' }}</span>
+    </button>
     <span class="topbar-username" *ngIf="userName">{{ userName }}</span>
     <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="Menú de usuario" class="topbar-avatar-btn">
       <span class="material-icons">account_circle</span>
@@ -102,18 +112,23 @@
   </div>
 
   <mat-menu #userMenu="matMenu">
+    <button mat-menu-item (click)="openConfigurarAdmin()">
+      <span class="material-icons menu-icon-inline">admin_panel_settings</span>
+      Configurar Administrador
+    </button>
+    <mat-divider></mat-divider>
     <button mat-menu-item routerLink="login/index">
-      <span class="material-icons" style="margin-right:8px;vertical-align:middle">login</span>
+      <span class="material-icons menu-icon-inline">login</span>
       Iniciar sesión
     </button>
     <button mat-menu-item (click)="onLogout()">
-      <span class="material-icons" style="margin-right:8px;vertical-align:middle">logout</span>
+      <span class="material-icons menu-icon-inline">logout</span>
       Cerrar sesión
     </button>
   </mat-menu>
 </header>
 
 <!-- MAIN CONTENT -->
-<main class="cne-main" [class.sidebar-expanded]="!sidebarCollapsed">
+<main class="cne-main" [class.sidebar-expanded]="!sidebarCollapsed" id="main-content">
   <router-outlet></router-outlet>
 </main>

@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { HttpService } from 'src/app/services/Http.service';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { InventoryRepository } from 'src/app/features/inventory/data-access/inventory.repository';
 import { GlobalModule } from 'src/app/modules/global/global.module';
 
 @Component({
@@ -8,51 +8,37 @@ import { GlobalModule } from 'src/app/modules/global/global.module';
     templateUrl: './formkits.component.html',
     styleUrls: ['./formkits.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [GlobalModule]
 })
 export class FormkitsComponent implements OnInit {
 
   kits = {
-    id:'',
+    id: '',
     INSUMO: '',
     MODELO: '',
     MARCA: '',
-    Serie:'',
+    Serie: '',
     ESTADO: '',
-    CANTIDAD :'',
-    OBSERVACION:''
-  }
-  CantidadPagina = 10;
-  numerPagina = 0;
-  textBusqueda = "";
-
-  inventario: any[] = [];
+    CANTIDAD: '',
+    OBSERVACION: ''
+  };
 
   constructor(
-    private HttpService: HttpService,
+    private inventoryRepo: InventoryRepository,
     private toastr: ToastrService
   ) { }
 
-
-  Post(Kits: any ) {
-    this.HttpService.Post(this.kits, 'Kits/Crear')
-      .subscribe((resOK: any) => {
-        this.toastr.success("Elemento creado");
-        console.log('Success:',resOK);
-        
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
-      });
+  Post(Kits: any) {
+    this.inventoryRepo.createKit(this.kits as any).subscribe({
+      next: () => { this.toastr.success("Elemento creado"); },
+      error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
+    });
   }
 
-
-  onRegister(){
+  onRegister() {
     this.Post(this.kits);
-  }  
-
-  ngOnInit(): void {
-
   }
 
+  ngOnInit(): void { }
 }

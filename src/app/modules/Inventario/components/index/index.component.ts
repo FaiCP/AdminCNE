@@ -50,4 +50,5 @@ export class IndexComponent implements OnInit {
   enviarActa(): void                { this.store.downloadHardwareActaPdf(); }
   enviarActaEXEL(): void            { this.store.downloadHardwareActaExcel(); }
   enviarActaKits(): void            { this.store.downloadKitsActaPdf(); }
+  trackById(_: number, item: any): any { return item.id ?? _; }
 }

@@ -27,6 +27,10 @@
     display: flex;
     gap: var(--cne-space-2);
     margin-left: auto;
+
+    &--flush {
+      margin-left: 0;
+    }
   }
 }
 
@@ -85,6 +89,40 @@
   }
 }
 
+@media (max-width: 767px) {
+  .cne-table {
+    .mat-mdc-header-row,
+    .mat-mdc-row {
+      display: flex;
+      flex-wrap: wrap;
+      min-height: auto;
+      padding: var(--cne-space-3) 0;
+    }
+
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+      flex: 1 1 50%;
+      min-width: 0;
+      padding: var(--cne-space-1) var(--cne-space-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .table-card {
+    margin: var(--cne-space-3) var(--cne-space-3);
+  }
+
+  .page-toolbar {
+    padding: var(--cne-space-3);
+
+    &__search {
+      min-width: 100%;
+      max-width: 100%;
+    }
+  }
+}
+
 // --- Row Actions ---
 .row-actions {
   display: flex;
@@ -136,7 +174,7 @@
   background: linear-gradient(
     90deg,
     var(--cne-border-default) 0%,
-    #f0f0f0 50%,
+    var(--cne-surface-elevated) 50%,
     var(--cne-border-default) 100%
   );
   background-size: 200% 100%;
@@ -146,6 +184,16 @@
 @keyframes skeleton-pulse {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+// --- Compact Form Field ---
+.field-compact {
+  width: 170px;
+}
+
+// --- Utility: Text Alignment ---
+.text-center {
+  text-align: center;
 }
 
 // --- Empty State ---

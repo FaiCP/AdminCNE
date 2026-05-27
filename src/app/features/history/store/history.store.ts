@@ -1,14 +1,15 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { HistoryRepository } from '../data-access/history.repository';
+import { HistorialEntry, Custodio } from 'src/app/core/models';
 
 @Injectable({ providedIn: 'root' })
 export class HistoryStore {
   private repo   = inject(HistoryRepository);
   private toastr = inject(ToastrService);
 
-  private readonly _items      = signal<any[]>([]);
-  private readonly _custodios  = signal<any[]>([]);
+  private readonly _items      = signal<HistorialEntry[]>([]);
+  private readonly _custodios = signal<Custodio[]>([]);
   private readonly _total      = signal(0);
   private readonly _pageSize   = signal(10);
   private readonly _pageIndex  = signal(0);
@@ -58,7 +59,7 @@ export class HistoryStore {
   }
 
   downloadActaPdf(): void {
-    const ids = this._items().map((i: any) => i.id);
+    const ids = this._items().map(i => i.id);
     this.repo.getActaPdf(ids).subscribe({
       next: b => this.repo.triggerDownload(b, 'Acta_Prestamo', 'pdf'),
       error: e => console.error(e)

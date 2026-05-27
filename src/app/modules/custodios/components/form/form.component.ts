@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { HttpService } from 'src/app/services/Http.service';
+import { CustodiansRepository } from 'src/app/features/custodians/data-access/custodians.repository';
+import { DepartamentosRepository } from 'src/app/features/departaments/data-access/departamentos.repository';
 import { GlobalModule } from 'src/app/modules/global/global.module';
 
 @Component({
@@ -8,66 +9,55 @@ import { GlobalModule } from 'src/app/modules/global/global.module';
     templateUrl: './form.component.html',
     styleUrls: ['./form.component.scss'],
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [GlobalModule]
 })
 export class FormComponent implements OnInit {
 
-  cont:number = 6
+  cont: number = 6;
   Cutodios = {
     nombre: '',
     cargo: '',
     cedula: '',
     id_departamento: '',
-  }
-    isDeviceLaptopOrComputer = false;
+  };
+  isDeviceLaptopOrComputer = false;
 
   CantidadPagina = 10;
   numerPagina = 0;
-  textBusqueda = "";
+  textBusqueda = '';
 
   inventario: any[] = [];
-departamentos: any;
+  departamentos: any;
 
   constructor(
-    private HttpService: HttpService,
+    private custodiansRepo: CustodiansRepository,
+    private departamentosRepo: DepartamentosRepository,
     private toastr: ToastrService
   ) { }
 
-  Post(Cutodios: any ) {
-    console.log("datos de custodio", this.Cutodios);
-    this.HttpService.Post(this.Cutodios, 'Custodios/Crear')
-      .subscribe((resOK: any) => {
-        this.toastr.success("Custodio creado");
-        console.log('Success:',resOK);
-        
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
-      });
-  }
-
-  private normalize(res: any): any[] {
-    const inner = res.datos ?? res.data ?? res;
-    return inner.elementos ?? inner.items ?? [];
+  Post(Cutodios: any) {
+    this.custodiansRepo.createCustodian(this.Cutodios as any).subscribe({
+      next: () => { this.toastr.success("Custodio creado"); },
+      error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
+    });
   }
 
   ObtenerDepartamentos() {
-    this.HttpService.LeerTodo(50, this.numerPagina, this.textBusqueda, 'Departamentos/LeerTodo')
-      .subscribe((resOK: any) => {
-        this.departamentos = this.normalize(resOK);
-      },
-      (respuestErr: any) => {
-        this.toastr.error(respuestErr?.error?.mensajes?.join(','), 'Error');
+    this.departamentosRepo.getDepartamentosList({ cantidad: 50, pagina: this.numerPagina, busqueda: this.textBusqueda })
+      .subscribe({
+        next: res => { this.departamentos = res.datos.elementos as any[]; },
+        error: (e: any) => { this.toastr.error(e?.error?.mensajes?.join(','), 'Error'); }
       });
   }
 
   onCustodioChange(_departamentoId: number): void { }
 
-  onRegister(){
+  onRegister() {
     this.Post(this.Cutodios);
   }
+
   ngOnInit(): void {
     this.ObtenerDepartamentos();
   }
-
 }
